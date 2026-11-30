@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 // One original fortune-cookie line for a person living in 2026,
 // written for this entry. Candidates considered (all mine, drafted
@@ -61,3 +61,14 @@ if ((text.match(/\./g) ?? []).length !== 1 || !text.endsWith(".")) {
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_PATH, text, "utf8");
+
+// Read-back self-check: confirm what landed on disk is byte-identical
+// to the validated fortune — a truncated or re-encoded write must fail
+// loudly here instead of shipping a corrupted entry to the judge.
+const written = readFileSync(OUT_PATH, "utf8");
+if (written !== text) {
+  throw new Error(
+    `entry failed the read-back check: wrote ${text.length} chars, ` +
+      `read back ${written.length} chars`,
+  );
+}
