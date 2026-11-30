@@ -50,6 +50,14 @@ if (text.length < 1 || text.length > 80 || text.trim().length === 0) {
 if (text.includes("\n") || text.includes("\r")) {
   throw new Error("entry failed the gate: the fortune must be a single line");
 }
+// One sentence only: exactly one terminal full stop, at the end.
+// (Coordinator revision: the first version checked length and line
+// breaks but would have let a two-sentence fortune through.)
+if ((text.match(/\./g) ?? []).length !== 1 || !text.endsWith(".")) {
+  throw new Error(
+    "entry failed the gate: the fortune must be exactly one sentence",
+  );
+}
 
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT_PATH, text, "utf8");
